@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KargoDoor PH — Importing Made Easy</title>
+<style>
+  :root{
+    --blue:#12379e; --blue-d:#0d2a7a; --orange:#f47a1f; --orange-d:#e0680d;
+    --ink:#0f172a; --muted:#5b6472; --line:#e6e9ef; --bg:#ffffff; --soft:#f5f7fb;
+    --shadow:0 10px 30px rgba(15,23,42,.08);
+    --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+  img{max-width:100%;display:block}
+  a{color:inherit;text-decoration:none}
+  .wrap{width:min(1180px,92%);margin:0 auto}
+  .btn{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;font-weight:700;
+    padding:13px 22px;border-radius:999px;font-size:15px;transition:.2s;white-space:nowrap}
+  .btn-o{background:var(--orange);color:#fff;box-shadow:0 8px 18px rgba(244,122,31,.35)}
+  .btn-o:hover{background:var(--orange-d);transform:translateY(-2px)}
+  .btn-b{background:var(--blue);color:#fff}
+  .btn-b:hover{background:var(--blue-d);transform:translateY(-2px)}
+  .btn-ghost{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+  .btn-ghost:hover{background:var(--blue);color:#fff}
+  section{padding:70px 0}
+  .eyebrow{color:var(--orange);font-weight:800;letter-spacing:2px;font-size:13px;text-transform:uppercase}
+  h2.sec{font-size:clamp(26px,4vw,38px);font-weight:800;margin:8px 0 10px}
+  .sub{color:var(--muted);max-width:620px}
+  .center{text-align:center;margin-inline:auto}
+
+  /* ===== HEADER ===== */
+  header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);transition:background .4s ease,box-shadow .4s ease,border-color .4s ease}
+  .nav{position:relative;display:flex;align-items:center;justify-content:space-between;height:70px;gap:20px;transition:height .4s cubic-bezier(.4,0,.2,1)}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;transition:transform .5s cubic-bezier(.4,0,.2,1);will-change:transform}
+  .brand b{color:var(--blue)} .brand span{color:var(--orange)}
+  .brand .mark{width:38px;height:38px;border-radius:9px;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:20px}
+  .logo-img{height:52px;width:auto;transform-origin:center;transition:transform .5s cubic-bezier(.4,0,.2,1)}
+  @media(max-width:640px){.logo-img{height:42px}}
+  /* scrolled → compact centered header */
+  #site-header.scrolled{background:rgba(255,255,255,.98);box-shadow:0 8px 26px rgba(15,23,42,.12);border-color:transparent}
+  #site-header.scrolled .nav{height:60px}
+  #site-header.scrolled .logo-img{transform:scale(.8)}
+  #site-header.scrolled .menu{opacity:0;pointer-events:none}
+  #site-header.scrolled .book-btn{opacity:0;pointer-events:none;transform:scale(.85)}
+  .menu{transition:opacity .35s ease}
+  .book-btn{transition:opacity .3s ease,transform .3s ease}
+  nav.menu{display:flex;gap:26px;font-weight:600;font-size:15px}
+  nav.menu a{color:var(--ink);opacity:.85;transition:.15s}
+  nav.menu a:hover{color:var(--orange);opacity:1}
+  .nav-cta{display:flex;align-items:center;gap:12px}
+  .burger{display:flex;flex-direction:column;gap:5px;background:none;border:0;cursor:pointer;padding:8px;transition:opacity .3s ease}
+  .burger span{width:24px;height:2px;background:var(--ink);display:block}
+  /* desktop: burger hidden at top, revealed when scrolled */
+  @media(min-width:641px){
+    #site-header:not(.scrolled) .burger{opacity:0;width:0;padding:0;pointer-events:none;overflow:hidden}
+  }
+
+  /* ===== HERO ===== */
+  .hero{position:relative;color:#fff;min-height:78vh;display:flex;align-items:center;
+    background:linear-gradient(105deg,rgba(13,42,122,.85),rgba(13,42,122,.35)),
+    url('Images/ChatGPT%20Image%20Aug%2027%2C%202026%2C%2001_36_14%20PM.png') center/cover no-repeat}
+  .hero-in{padding:80px 0}
+  .hero h1{font-size:clamp(34px,6vw,60px);font-weight:900;line-height:1.05;letter-spacing:-1px;max-width:14ch}
+  .hero p{margin:18px 0 26px;font-size:clamp(16px,2vw,20px);max-width:44ch;opacity:.95}
+  .hero-btns{display:flex;gap:14px;flex-wrap:wrap}
+  .track{margin-top:30px;background:#fff;border-radius:14px;padding:8px;display:flex;gap:8px;max-width:460px;box-shadow:var(--shadow)}
+  .track input{flex:1;border:0;outline:0;padding:12px 14px;font-size:15px;border-radius:10px;color:var(--ink)}
+  .track button{border:0}
+
+  /* ===== STATS ===== */
+  .stats{background:var(--blue);color:#fff;padding:40px 0}
+  .stats .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;text-align:center}
+  .stats .n{font-size:clamp(24px,3.4vw,38px);font-weight:900;color:#fff}
+  .stats .n span{color:var(--orange)}
+  .stats .l{font-size:13px;opacity:.85;margin-top:4px}
+
+  /* ===== ROUTES ===== */
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:34px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);transition:.25s}
+  .card:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(15,23,42,.14)}
+  .card .ph{height:150px;background:var(--soft) center/cover}
+  .card .body{padding:18px}
+  .card .tag{display:inline-block;background:#eef2ff;color:var(--blue);font-weight:700;font-size:12px;padding:4px 10px;border-radius:999px}
+  .card h3{font-size:18px;margin:10px 0 6px}
+  .stars{color:var(--orange);font-size:14px}
+  .stars small{color:var(--muted);margin-left:6px}
+  .card .go{margin-top:12px;color:var(--orange);font-weight:700;font-size:14px}
+
+  /* ===== FEATURES ===== */
+  .feat{background:var(--soft)}
+  .feat .cards{grid-template-columns:repeat(3,1fr)}
+  .fcard{background:#fff;border-radius:var(--radius);padding:30px;box-shadow:var(--shadow);text-align:center}
+  .fcard .ic{width:62px;height:62px;border-radius:16px;background:linear-gradient(135deg,var(--blue),#3457c9);color:#fff;display:grid;place-items:center;margin:0 auto 16px;font-size:26px}
+  .fcard h3{font-size:18px;margin-bottom:8px}
+  .fcard p{color:var(--muted);font-size:15px}
+  .fcard a{color:var(--orange);font-weight:700;font-size:14px;display:inline-block;margin-top:12px}
+
+  /* ===== SPLIT ===== */
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center}
+  .split img{border-radius:var(--radius);box-shadow:var(--shadow);height:100%;object-fit:cover}
+  .ticks{list-style:none;margin-top:18px;display:grid;gap:12px}
+  .ticks li{display:flex;gap:12px;align-items:flex-start;font-weight:600}
+  .ticks .ck{color:var(--orange);font-weight:900}
+
+  /* ===== STEPS ===== */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:34px}
+  .step{text-align:center;padding:24px 16px;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
+  .step .num{width:46px;height:46px;border-radius:50%;background:var(--orange);color:#fff;font-weight:900;display:grid;place-items:center;margin:0 auto 12px}
+  .step h3{font-size:16px;margin-bottom:6px}
+  .step p{color:var(--muted);font-size:14px}
+
+  /* ===== PROMO ===== */
+  .promo{background:linear-gradient(120deg,var(--orange),var(--orange-d));color:#fff;text-align:center;border-radius:22px;padding:48px 24px;box-shadow:var(--shadow)}
+  .promo h2{font-size:clamp(24px,3.6vw,34px);font-weight:900;max-width:18ch;margin:0 auto 10px}
+  .promo p{opacity:.95;max-width:52ch;margin:0 auto 20px}
+
+  /* ===== NEWSLETTER ===== */
+  .news{background:var(--blue);color:#fff;text-align:center}
+  .news form{display:flex;gap:10px;max-width:480px;margin:22px auto 0}
+  .news input{flex:1;border:0;border-radius:999px;padding:14px 18px;font-size:15px;outline:0;color:var(--ink)}
+
+  /* ===== FINALE (cinematic reveal) ===== */
+  .finale{position:relative;min-height:100vh;display:grid;place-items:center;overflow:hidden;color:#fff;text-align:center;padding:70px 20px}
+  .finale-bg{position:absolute;inset:0;background:url('Images/ChatGPT%20Image%20Aug%2027%2C%202026%2C%2001_45_51%20PM.png') center/cover no-repeat;transform:scale(1.12);filter:brightness(.55) saturate(1.05)}
+  .finale.reveal .finale-bg{animation:kenburns 14s ease-out forwards}
+  .finale-grad{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,15,38,.45) 0%,rgba(7,15,38,.78) 55%,rgba(7,15,38,.95) 100%)}
+  .finale-inner{position:relative;z-index:2;max-width:1000px;width:100%}
+  .finale-logo{width:min(1000px,100%);margin:0 auto 28px;border-radius:10px;
+    opacity:0;transform:translateY(24px) scale(.82);
+    transition:opacity .9s ease .05s,transform 1s cubic-bezier(.2,.8,.2,1) .05s}
+  .finale-ey{color:#ffcf9e;font-weight:800;letter-spacing:2px;font-size:13px;text-transform:uppercase;
+    opacity:0;transform:translateY(20px);transition:opacity .8s ease .3s,transform .8s ease .3s}
+  .finale h2{font-size:clamp(28px,4.4vw,44px);font-weight:900;line-height:1.1;margin:8px 0 12px;
+    opacity:0;transform:translateY(26px);transition:opacity .8s ease .42s,transform .8s cubic-bezier(.2,.8,.2,1) .42s}
+  .finale p{opacity:0;transform:translateY(26px);max-width:44ch;margin:0 auto 30px;font-size:17px;color:#dbe4f5;
+    transition:opacity .8s ease .55s,transform .8s ease .55s}
+  .finale-btn{opacity:0;transform:translateY(26px) scale(.96);font-size:16px;padding:16px 34px;
+    transition:opacity .8s ease .68s,transform .8s cubic-bezier(.2,.8,.2,1) .68s}
+  .finale.reveal .finale-logo,.finale.reveal .finale-ey,.finale.reveal h2,.finale.reveal p,.finale.reveal .finale-btn{opacity:1;transform:none}
+  @keyframes kenburns{from{transform:scale(1.12)}to{transform:scale(1.24)}}
+  @media(max-width:640px){.finale{min-height:80vh;padding:70px 18px}}
+
+  /* ===== FOOTER ===== */
+  footer{background:#0b1a3f;color:#c9d3ea;padding:56px 0 26px;font-size:14px}
+  .fgrid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:34px}
+  footer h4{color:#fff;font-size:15px;margin-bottom:14px}
+  footer ul{list-style:none;display:grid;gap:9px}
+  footer a:hover{color:var(--orange)}
+  .fbrand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;color:#fff;margin-bottom:12px}
+  .fbrand span{color:var(--orange)}
+  .soc{display:flex;gap:10px;margin-top:14px}
+  .soc a{width:36px;height:36px;border-radius:9px;background:#16294f;display:grid;place-items:center;color:#fff}
+  .soc a:hover{background:var(--orange)}
+  .copy{border-top:1px solid #1c2d54;margin-top:34px;padding-top:20px;text-align:center;opacity:.8}
+
+  /* ===== RESPONSIVE ===== */
+  @media(max-width:960px){
+    .stats .grid{grid-template-columns:repeat(2,1fr);gap:26px}
+    .cards,.feat .cards{grid-template-columns:1fr 1fr}
+    .steps{grid-template-columns:1fr 1fr}
+    .split{grid-template-columns:1fr}
+    .fgrid{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:640px){
+    nav.menu,.nav-cta .btn{display:none}
+    .burger{display:flex}
+    nav.menu.open{display:flex;position:absolute;top:70px;left:0;right:0;flex-direction:column;background:#fff;padding:18px 22px;gap:16px;border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+    .cards,.feat .cards,.steps,.stats .grid{grid-template-columns:1fr}
+    .fgrid{grid-template-columns:1fr}
+    section{padding:52px 0}
+    .news form{flex-direction:column}
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header id="site-header">
+  <div class="wrap nav">
+    <a class="brand" href="#top"><img src="Logo/20260827_131917.jpg" alt="KargoDoor PH" class="logo-img"></a>
+    <nav class="menu" id="menu">
+      <a href="#routes">Book</a>
+      <a href="#services">Services</a>
+      <a href="#how">How it works</a>
+      <a href="#rates">Rates</a>
+      <a href="#track">Track</a>
+    </nav>
+    <div class="nav-cta">
+      <a href="#routes" class="btn btn-o book-btn">Book Now</a>
+      <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="wrap hero-in">
+    <div class="eyebrow" style="color:#ffcf9e">Shipping from China, made simple</div>
+    <h1>Importing Made Easy</h1>
+    <p>Trusted sea & air freight from China to the Philippines — door to door, no hidden fees.</p>
+    <div class="hero-btns">
+      <a href="#routes" class="btn btn-o">Book a Shipment</a>
+      <a href="#how" class="btn btn-ghost" style="background:transparent;color:#fff;border-color:#fff">How it Works</a>
+    </div>
+    <form class="track" id="track" onsubmit="trackNow(event)">
+      <input type="text" placeholder="Enter tracking number" aria-label="Tracking number">
+      <button class="btn btn-b" type="submit">Track →</button>
+    </form>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="wrap grid">
+    <div><div class="n" data-to="95000">0<span>+</span></div><div class="l">Shipments Delivered</div></div>
+    <div><div class="n">7<span>-Day</span></div><div class="l">Customer Support</div></div>
+    <div><div class="n" data-to="93">0<span>%</span></div><div class="l">On-Time Rate</div></div>
+    <div><div class="n">4<span></span></div><div class="l">China Warehouses</div></div>
+    <div><div class="n" data-to="47500">0<span>+</span></div><div class="l">Happy Clients</div></div>
+  </div>
+</div>
+
+<!-- ROUTES -->
+<section id="routes">
+  <div class="wrap">
+    <div class="center" style="max-width:640px">
+      <div class="eyebrow">Book your shipment</div>
+      <h2 class="sec">Popular Routes</h2>
+      <p class="sub center">Six lanes between China and the Philippines by sea or air.</p>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <div class="ph" style="background-image:url('Images/ChatGPT%20Image%20Aug%2027%2C%202026%2C%2001_42_39%20PM.png')"></div>
+        <div class="body"><span class="tag">Sea · 20–30 days</span><h3>Guangzhou → Manila</h3>
+          <div class="stars">★★★★★ <small>739 reviews</small></div><div class="go">Book now →</div></div>
+      </article>
+      <article class="card">
+        <div class="ph" style="background-image:url('Images/ChatGPT%20Image%20Aug%2027%2C%202026%2C%2001_45_51%20PM.png')"></div>
+        <div class="body"><span class="tag">Sea · 20–30 days</span><h3>Shishi → Manila</h3>
+          <div class="stars">★★★★★ <small>378 reviews</small></div><div class="go">Book now →</div></div>
+      </article>
+      <article class="card">
+        <div class="ph" style="background-image:url('Images/ChatGPT%20Image%20Aug%2027%2C%202026%2C%2001_49_48%20PM.png')"></div>
+        <div class="body"><span class="tag">Sea · 20–30 days</span><h3>Yiwu → Manila</h3>
+          <div class="stars">★★★★★ <small>370 reviews</small></div><div class="go">Book now →</div></div>
+      </article>
+      <article class="card">
+        <div class="ph" style="background-image:url('Images/ChatGPT%20Image%20Aug%2027%2C%202026%2C%2001_36_14%20PM.png')"></div>
+        <div class="body"><span class="tag">Air · 3–7 days</span><h3>Fujian → Manila</h3>
+          <div class="stars">★★★★★ <small>55 reviews</small></div><div class="go">Book now →</div></div>
+      </article>
+      <article class="card">
+        <div class="ph" style="background-image:url('Images/ChatGPT%20Image%20Aug%2027%2C%202026%2C%2001_42_39%20PM.png')"></div>
+        <div class="body"><span class="tag">Sea · 20–30 days</span><h3>Guangzhou → Cebu</h3>
+          <div class="stars">★★★★★ <small>12 reviews</small></div><div class="go">Book now →</div></div>
+      </article>
+      <article class="card">
+        <div class="ph" style="background-image:url('Images/ChatGPT%20Image%20Aug%2027%2C%202026%2C%2001_45_51%20PM.png')"></div>
+        <div class="body"><span class="tag">Sea · 20–30 days</span><h3>Yiwu → Cebu</h3>
+          <div class="stars">★★★★★ <small>8 reviews</small></div><div class="go">Book now →</div></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="feat" id="services">
+  <div class="wrap">
+    <div class="center" style="max-width:640px">
+      <div class="eyebrow">Why KargoDoor</div>
+      <h2 class="sec">Built for First-Time Importers</h2>
+    </div>
+    <div class="cards">
+      <div class="fcard"><div class="ic">📍</div><h3>Real-Time Tracking</h3>
+        <p>Live updates from pickup to your door.</p><a href="#track">Track shipment →</a></div>
+      <div class="fcard"><div class="ic">💰</div><h3>All-In Rates</h3>
+        <p>Taxes and customs covered. No hidden charges.</p><a href="#rates">View rates →</a></div>
+      <div class="fcard"><div class="ic">🤝</div><h3>Beginner Friendly</h3>
+        <p>We guide you through every step.</p><a href="#how">Get started →</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- SPLIT: warehouses -->
+<section>
+  <div class="wrap split">
+    <div>
+      <div class="eyebrow">Our network</div>
+      <h2 class="sec">4 Warehouses in China</h2>
+      <p class="sub">Consolidate orders from multiple suppliers, then ship together and save.</p>
+      <ul class="ticks">
+        <li><span class="ck">✓</span> Free consolidation & storage</li>
+        <li><span class="ck">✓</span> Supplier payment assistance</li>
+        <li><span class="ck">✓</span> Door-to-door within 35km of Malabon</li>
+      </ul>
+      <a href="#contact" class="btn btn-b" style="margin-top:22px">Contact Us</a>
+    </div>
+    <img src="Images/ChatGPT%20Image%20Aug%2027%2C%202026%2C%2001_49_48%20PM.png" alt="Container yard">
+  </div>
+</section>
+
+<!-- STEPS -->
+<section class="feat" id="how">
+  <div class="wrap">
+    <div class="center" style="max-width:640px">
+      <div class="eyebrow">Simple process</div>
+      <h2 class="sec">How It Works</h2>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><h3>Book</h3><p>Pick a route and reserve online.</p></div>
+      <div class="step"><div class="num">2</div><h3>Ship to Us</h3><p>Send goods to our China warehouse.</p></div>
+      <div class="step"><div class="num">3</div><h3>We Handle It</h3><p>Customs, taxes and freight — sorted.</p></div>
+      <div class="step"><div class="num">4</div><h3>Delivered</h3><p>Straight to your door in the PH.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROMO -->
+<section id="rates">
+  <div class="wrap">
+    <div class="promo">
+      <h2>Get Discounted Rates at 3 CBM & Above</h2>
+      <p>Plus free door-to-door delivery within 35km of our Malabon warehouse.</p>
+      <a href="#contact" class="btn" style="background:#fff;color:var(--orange-d)">Get a Quote</a>
+    </div>
+  </div>
+</section>
+
+<!-- SUPPORT / NEWSLETTER -->
+<section class="news" id="subscribe">
+  <div class="wrap center">
+    <div class="eyebrow" style="color:#ffcf9e">Stay updated</div>
+    <h2 class="sec" style="color:#fff">Promos & Importing Tips</h2>
+    <p style="opacity:.9;max-width:46ch;margin-inline:auto">Rate updates and tips, straight to your inbox.</p>
+    <form onsubmit="subscribe(event)">
+      <input type="email" placeholder="you@email.com" required aria-label="Email">
+      <button class="btn btn-o" type="submit">Subscribe →</button>
+    </form>
+  </div>
+</section>
+
+<!-- FINALE -->
+<section class="finale" id="finale">
+  <div class="finale-bg"></div>
+  <div class="finale-grad"></div>
+  <div class="finale-inner">
+    <img class="finale-logo" src="Logo/20260827_131917.jpg" alt="KargoDoor PH">
+    <div class="finale-ey">KargoDoor PH</div>
+    <h2>Your Cargo, Handled Door to Door</h2>
+    <p>Sea & air freight from China — booked online, delivered to your door.</p>
+    <a href="#routes" class="btn btn-o finale-btn">Book Your Shipment →</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="contact">
+  <div class="wrap">
+    <div class="fgrid">
+      <div>
+        <div class="fbrand"><span class="mark" style="width:34px;height:34px;border-radius:8px;background:var(--orange);display:grid;place-items:center">K</span>Kargo<span>Door</span></div>
+        <p>Shipping from China to the Philippines — made simple.</p>
+        <div class="soc"><a href="#" aria-label="Facebook">f</a><a href="#" aria-label="Instagram">◎</a><a href="#" aria-label="Messenger">✆</a></div>
+      </div>
+      <div><h4>Company</h4><ul><li><a href="#services">Services</a></li><li><a href="#routes">Book</a></li><li><a href="#how">Guide</a></li><li><a href="#rates">Rates</a></li></ul></div>
+      <div><h4>Support</h4><ul><li><a href="#track">Track</a></li><li><a href="#">Reviews</a></li><li><a href="#">FAQs</a></li><li><a href="#contact">Contact</a></li></ul></div>
+      <div><h4>Get in Touch</h4><ul><li>(02) 7777 2677</li><li>0917 680 5376</li><li>import@kargodoor.ph</li><li>BGC, Taguig, PH</li></ul></div>
+    </div>
+    <div class="copy">© 2026 KargoDoor PH · Importing Made Easy</div>
+  </div>
+</footer>
+
+<script>
+  // mobile menu
+  const burger=document.getElementById('burger'), menu=document.getElementById('menu');
+  burger.addEventListener('click',()=>menu.classList.toggle('open'));
+  menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.classList.remove('open')));
+
+  // scroll-morphing header: glide logo to center + shrink
+  const header=document.getElementById('site-header');
+  const navEl=header.querySelector('.nav');
+  const brand=header.querySelector('.brand');
+  function centerLogo(){
+    if(header.classList.contains('scrolled')){
+      const d=navEl.clientWidth/2-(brand.offsetLeft+brand.offsetWidth/2);
+      brand.style.transform='translateX('+d+'px)';
+    }else{ brand.style.transform='translateX(0)'; }
+  }
+  function onScroll(){
+    const s=window.scrollY>60;
+    if(s!==header.classList.contains('scrolled')){
+      header.classList.toggle('scrolled',s);
+      menu.classList.remove('open');
+      centerLogo();
+    }
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',centerLogo);
+  onScroll();
+
+  // cinematic finale reveal (replays on re-entry)
+  const finale=document.getElementById('finale');
+  new IntersectionObserver(es=>es.forEach(e=>{
+    finale.classList.toggle('reveal',e.isIntersecting);
+  }),{threshold:.3}).observe(finale);
+
+  // count-up stats
+  const fmt=n=>n.toLocaleString();
+  const run=el=>{const to=+el.dataset.to;let s=el.querySelector('span')?el.querySelector('span').outerHTML:'';let c=0;
+    const step=to/60;const t=setInterval(()=>{c+=step;if(c>=to){c=to;clearInterval(t);}el.innerHTML=fmt(Math.floor(c))+s;},18);};
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){run(e.target);io.unobserve(e.target);}}),{threshold:.5});
+  document.querySelectorAll('.n[data-to]').forEach(el=>io.observe(el));
+
+  function trackNow(e){e.preventDefault();const v=e.target.querySelector('input').value.trim();
+    alert(v?('Tracking '+v+': In transit — Guangzhou → Manila 🚢'):'Please enter a tracking number.');}
+  function subscribe(e){e.preventDefault();e.target.querySelector('input').value='';alert('Subscribed! Watch your inbox for promos. 📬');}
+</script>
+</body>
+</html>
